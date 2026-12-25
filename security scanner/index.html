@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VulnScope — Security Scanner Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">&gt;_</span>
+      <div class="brand-text">
+        <div class="brand-name">VulnScope</div>
+        <div class="brand-sub">local security scanner</div>
+      </div>
+    </div>
+
+    <nav class="modules">
+      <button class="module-btn active" data-module="port">
+        <span class="module-icon">◧</span>
+        <span>
+          <span class="module-title">Port Scanner</span>
+          <span class="module-desc">NMAP-style host scan</span>
+        </span>
+      </button>
+      <button class="module-btn" data-module="web">
+        <span class="module-icon">◨</span>
+        <span>
+          <span class="module-title">Web Scanner</span>
+          <span class="module-desc">HTTP/HTTPS, headers, TLS</span>
+        </span>
+      </button>
+      <button class="module-btn" data-module="code">
+        <span class="module-icon">◫</span>
+        <span>
+          <span class="module-title">Code Scanner</span>
+          <span class="module-desc">Static vulnerability check</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="history">
+      <div class="history-head">Recent scans</div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No scans yet this session.</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- PORT SCANNER -->
+    <section class="panel active" id="panel-port">
+      <header class="panel-head">
+        <h1>Port Scanner</h1>
+        <p>Runs a TCP connect scan against a host. Uses the <code>nmap</code> binary for service/version detection when it's installed on the machine running VulnScope, otherwise falls back to a built-in Python socket scanner — no root and no external tool required.</p>
+      </header>
+      <form class="scan-form" id="form-port">
+        <input type="text" id="port-target" placeholder="Hostname or IP — e.g. scanme.nmap.org" required>
+        <select id="port-mode">
+          <option value="common">Common ports (fast)</option>
+          <option value="full">Full range 1–1024</option>
+        </select>
+        <button type="submit" class="btn-scan">Scan</button>
+      </form>
+      <div class="notice">Only scan hosts you own or have explicit permission to test.</div>
+      <div class="results" id="results-port"><div class="results-empty">Results will appear here.</div></div>
+    </section>
+
+    <!-- WEB SCANNER -->
+    <section class="panel" id="panel-web">
+      <header class="panel-head">
+        <h1>Web Scanner</h1>
+        <p>Passive, non-intrusive checks: security headers, TLS certificate health, cookie flags, common information-disclosure paths, and basic form hygiene. No payloads are sent — only responses a normal browser would also receive.</p>
+      </header>
+      <form class="scan-form" id="form-web">
+        <input type="text" id="web-target" placeholder="URL — e.g. https://example.com" required>
+        <button type="submit" class="btn-scan">Scan</button>
+      </form>
+      <div class="results" id="results-web"><div class="results-empty">Results will appear here.</div></div>
+    </section>
+
+    <!-- CODE SCANNER -->
+    <section class="panel" id="panel-code">
+      <header class="panel-head">
+        <h1>Code Scanner</h1>
+        <p>Static pattern analysis for Python, JavaScript/TypeScript and PHP — flags patterns like <code>eval()</code>, shell injection, hardcoded secrets, weak hashing, and SQL built via string concatenation.</p>
+      </header>
+      <form class="scan-form scan-form-code" id="form-code">
+        <div class="code-toolbar">
+          <input type="text" id="code-filename" placeholder="filename.py (optional — helps detect language)">
+          <select id="code-language">
+            <option value="">Auto-detect</option>
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript / TS</option>
+            <option value="php">PHP</option>
+          </select>
+          <label class="file-btn">
+            Upload file
+            <input type="file" id="code-file" hidden>
+          </label>
+        </div>
+        <textarea id="code-input" placeholder="Paste code here..." spellcheck="false"></textarea>
+        <button type="submit" class="btn-scan">Scan code</button>
+      </form>
+      <div class="results" id="results-code"><div class="results-empty">Results will appear here.</div></div>
+    </section>
+
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
